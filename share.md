@@ -1,358 +1,145 @@
-Alright. Deep breath.
-Here is **everything again**, **from zero to Milestone-2**, in **clear order**, **no jumps**, **no assumptions**.
-If you follow this **line by line**, you will reach a **valid submission**.
-
----
-
-# FASTAPI + POSTGRES PROJECT
-
-## (Up to **Milestone 2** only)
-
----
-
-## STEP 0 — What you are building (don’t skip this)
-
-**Appointment Booking System** with:
-
-* Users
-* Appointments
-* CRUD APIs
-* OOP
-* Async FastAPI
-* PostgreSQL
-* `.env`
-* Decorator
-* Generator
-
-❌ No WebSocket
-❌ No security
-❌ No tests
-
----
-
-## STEP 1 — Python & Virtual Environment
-
-### 1️⃣ Check Python
-
-```bash
-python --version
-```
-
-Must be **3.9+**
-
----
-
-### 2️⃣ Create virtual environment
-
-```bash
-python -m venv venv
-```
-
-Activate:
-
-* Windows:
-
-```bash
-venv\Scripts\activate
-```
-
----
-
-## STEP 2 — Install dependencies
-
-```bash
-pip install fastapi uvicorn sqlalchemy psycopg2-binary python-dotenv
-```
-
-Create `requirements.txt`:
-
-```
-fastapi
-uvicorn
-sqlalchemy
-psycopg2-binary
-python-dotenv
-```
-
----
-
-## STEP 3 — PostgreSQL (pgAdmin 4)
-
-### 1️⃣ Create database
-
-Name:
-
-```
-appointment_db
-```
-
----
-
-### 2️⃣ Create tables (Query Tool)
-
-```sql
-CREATE TABLE users (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(100),
-    role VARCHAR(20)
-);
-
-CREATE TABLE appointments (
-    id SERIAL PRIMARY KEY,
-    user_id INT REFERENCES users(id),
-    time_slot TIMESTAMP,
-    status VARCHAR(20)
-);
-```
-
----
-
-## STEP 4 — Project structure (IMPORTANT)
-
-```
-project/
-│
-├── app/
-│   ├── main.py
-│   ├── database.py
-│   ├── models.py
-│   ├── schemas.py
-│   ├── crud.py
-│   ├── decorators.py
-│   └── __init__.py
-│
-├── .env
-├── .gitignore
-├── requirements.txt
-└── README.md
-```
-
----
-
-## STEP 5 — `.env` file (root level)
-
-```env
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=appointment_db
-DB_USER=postgres
-DB_PASSWORD=your_password
-```
-
----
-
-## STEP 6 — database.py
-
-```python
-import os
-from dotenv import load_dotenv
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-
-load_dotenv()
-
-DATABASE_URL = (
-    f"postgresql://{os.getenv('DB_USER')}:"
-    f"{os.getenv('DB_PASSWORD')}@"
-    f"{os.getenv('DB_HOST')}:"
-    f"{os.getenv('DB_PORT')}/"
-    f"{os.getenv('DB_NAME')}"
-)
-
-engine = create_engine(DATABASE_URL)
-SessionLocal = sessionmaker(bind=engine)
-```
-
----
-
-## STEP 7 — models.py (OOP)
-
-```python
-from sqlalchemy.orm import declarative_base
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey
-
-Base = declarative_base()
-
-class User(Base):
-    __tablename__ = "users"
-    id = Column(Integer, primary_key=True)
-    name = Column(String)
-    role = Column(String)
-
-class Appointment(Base):
-    __tablename__ = "appointments"
-    id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, ForeignKey("users.id"))
-    time_slot = Column(DateTime)
-    status = Column(String, default="BOOKED")
-```
-
----
-
-## STEP 8 — schemas.py (Pydantic)
-
-```python
-from pydantic import BaseModel
-from datetime import datetime
-
-class UserCreate(BaseModel):
-    name: str
-    role: str
-
-class AppointmentCreate(BaseModel):
-    user_id: int
-    time_slot: datetime
-```
-
----
-
-## STEP 9 — decorators.py (MANDATORY)
-
-```python
-import time
-from functools import wraps
-
-def log_time(func):
-    @wraps(func)
-    async def wrapper(*args, **kwargs):
-        start = time.time()
-        result = await func(*args, **kwargs)
-        print(f"{func.__name__} took {time.time()-start:.2f}s")
-        return result
-    return wrapper
-```
-
----
-
-## STEP 10 — crud.py (CRUD + Generator)
-
-```python
-from models import User, Appointment
-
-def create_user(db, user):
-    db_user = User(name=user.name, role=user.role)
-    db.add(db_user)
-    db.commit()
-    return db_user
-
-def create_appointment(db, appt):
-    appointment = Appointment(
-        user_id=appt.user_id,
-        time_slot=appt.time_slot
-    )
-    db.add(appointment)
-    db.commit()
-    return appointment
-
-def active_appointments(appointments):
-    for appt in appointments:
-        if appt.status == "BOOKED":
-            yield appt
-```
-
----
-
-## STEP 11 — main.py (FastAPI)
-
-```python
-from fastapi import FastAPI, Depends
-from sqlalchemy.orm import Session
-from database import SessionLocal
-from schemas import UserCreate, AppointmentCreate
-from crud import create_user, create_appointment
-from decorators import log_time
-
-app = FastAPI()
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
-@app.post("/users")
-@log_time
-async def add_user(user: UserCreate, db: Session = Depends(get_db)):
-    return create_user(db, user)
-
-@app.post("/appointments")
-@log_time
-async def add_appointment(
-    appointment: AppointmentCreate,
-    db: Session = Depends(get_db)
-):
-    return create_appointment(db, appointment)
-```
-
----
-
-## STEP 12 — Run application
-
-```bash
-uvicorn app.main:app --reload
-```
-
-Open:
-
-```
-http://127.0.0.1:8000/docs
-```
-
----
-
-## STEP 13 — README.md (IMPORTANT)
-
-```
-## Appointment Booking System (Milestone 2)
-
-Implemented:
-- OOP-based models
-- Async FastAPI CRUD APIs
-- PostgreSQL integration
-- Custom decorator
-- Generator usage
-
-Pending:
-- WebSocket
-- Security
-- Testing
-
-Focus was on Milestone 1 & 2 due to time constraints.
-```
-
----
-
-## STEP 14 — .gitignore
-
-```
-.env
-venv/
-__pycache__/
-```
-
----
-
-## FINAL REALITY CHECK
-
-If you complete **up to this point**, you have:
-
-* ✔ Milestone 1
-* ✔ Milestone 2
-* ✔ Clean structure
-* ✔ Explainable code
-
-That’s **more than enough** for evaluation.
-
----
-
-### Next move (your choice)
-
-Say one word:
-
-* **“Error”** → paste error, I’ll fix it
-* **“Explain”** → I’ll prep you for reviewer questions
-* **“Compress”** → absolute bare-minimum version
-* **“Milestone 3 talk-only”** → how to explain WebSocket without coding
-
-You’re not behind. You’re just under pressure.
+Consider yourself as a Senior AI Engineer and Research Platform Architect.
+
+I want you to generate a COMPLETE end-to-end Jupyter Notebook implementation (code + markdown explanations) for the following problem statement and architecture.
+
+========================
+PROBLEM STATEMENT (Image 1)
+========================
+Project Scope:
+Build a deep research assistant that can handle research queries.
+
+Architecture Overview:
+Create a sophisticated multi-agent system where each agent has specialized responsibilities and tools.
+
+Agent 1: Research Coordinator Agent
+Purpose: Master orchestrator that manages the entire research workflow
+Tools:
+- Query decomposition tool (breaks complex queries into sub-tasks)
+- Task prioritization tool (determines execution order)
+- Progress tracking tool (monitors agent completion status)
+- Result synthesis tool (combines outputs from all agents)
+
+========================
+MY ARCHITECTURE + FEATURES (Image 2)
+========================
+Notebook-1
+- Use pgvector container extension (Postgres + pgvector)
+
+Agent-1 Features:
+1) Remove duplicates (deduplication at ingestion + retrieval)
+2) Element-based chunking with metadata
+3) RAG + Fine-tuning (fine-tuning only for output format consistency)
+4) Cache retrieval + embeddings (with cache invalidation using kb_version/doc_hash)
+5) Dynamic query reformulation into sub-queries + reranking
+   - Normalize user query
+   - Generate sub queries (4 to 6)
+   - Retrieve top-k per sub query
+   - Merge + deduplicate candidates
+   - Select top N chunks
+   - Reranking (rerank only top 30–50 candidates)
+
+Generation pipeline:
+- Example-based generation (few-shot) for final reporting
+
+Monitoring:
+- Cost monitor
+- Monitoring/logging (store runs, tasks, timings, tokens estimate)
+
+Multi-Agent Architecture:
+- Orchestrator Agent
+- Specialist Agents:
+  - Web Agent (optional if internet not allowed; if not allowed then skip web and only do docs RAG)
+  - Document RAG Agent
+  - Comparison Agent
+  - Report Writer Agent
+
+Progress tracker and evaluation matrix:
+- Store task status: pending/running/done/failed
+- Evaluation: citations count, groundedness signal, time taken per agent
+
+Citation Layer:
+- Every answer must have citations and show differences between sources
+- Add contradiction detector:
+  - If sources disagree, flag contradiction and show both citations
+
+========================
+IMPORTANT REQUIREMENTS
+========================
+1) You MUST implement ALL features listed above. If any feature cannot be implemented in a Jupyter Notebook environment, clearly say WHY and give the closest working alternative.
+2) Generate the notebook as a clean, executable sequence of steps (cells), in the correct order.
+3) Each major section must include:
+   - Markdown explanation (brief)
+   - Code cell(s)
+   - Example run / output
+4) Use a clean modular design inside notebook using classes/functions, even if everything is in one notebook.
+5) Use Postgres + pgvector for vector storage (assume Docker is available). Provide Docker commands in a notebook cell.
+6) Store chunks with metadata: doc_name, page, element_type, section_title, chunk_id, kb_version, text_hash.
+7) RAG must output citations in this exact format:
+   [doc_name | page | chunk_id]
+8) No hallucination: if evidence missing output "INSUFFICIENT CONTEXT" and list what is missing.
+9) Add a final "Demo" section with 3 example queries and show:
+   - Sub-queries generated
+   - Retrieval cache hit/miss
+   - Reranked top chunks
+   - Progress tracker table
+   - Final report output (executive summary, key findings, risks, recommendation, sources, confidence score)
+10) Include a "Quick Troubleshooting" section at end (common errors + fixes).
+
+========================
+NOTEBOOK OUTPUT FORMAT
+========================
+Produce the notebook content in this order:
+
+A) Title + Problem Statement (markdown)
+B) Architecture Summary (markdown)
+C) Install Dependencies
+D) Start Postgres + pgvector via Docker
+E) Create DB schema/tables:
+   - documents
+   - chunks
+   - embeddings
+   - runs
+   - tasks
+   - retrieval_cache
+F) Ingestion Pipeline:
+   - Load PDF/TXT
+   - Element-based chunking (with fallback split for large elements)
+   - Dedup at ingestion (text hash)
+   - Insert into pgvector
+G) Retrieval Pipeline (Multi-query):
+   - normalize query
+   - generate 4–6 sub-queries
+   - retrieve top-k per sub query
+   - merge + dedupe
+   - take top 30–50 candidates
+   - rerank
+   - choose top N chunks
+   - citations mapping
+H) Caching:
+   - embedding cache
+   - retrieval cache
+   - cache invalidation by kb_version
+I) Agents:
+   - Coordinator Agent (planner + prioritizer)
+   - Document RAG Agent
+   - Comparison Agent
+   - Report Writer Agent (few-shot final report)
+   - Contradiction Detector Agent
+J) Orchestration loop:
+   - create tasks
+   - execute in priority order
+   - progress status updates
+K) Monitoring:
+   - timings
+   - token estimates
+   - cost estimation
+L) Evaluation Matrix
+M) Final Demo Runs (3)
+N) Conclusion + Next Steps
+
+========================
+CRITICAL RULE
+========================
+DO NOT skip features. If something is hard, implement a minimal working version.
+
+Now generate the full notebook step-by-step with code blocks and markdown cells.
