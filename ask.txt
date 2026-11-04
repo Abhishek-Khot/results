@@ -1,0 +1,40 @@
+Explain the code-review skill in detail.
+
+1. What is the exact purpose of this skill?
+2. What inputs does it require?
+3. What files or code does it review?
+4. What checks does it perform?
+5. Does it compare generated Python code against the original COBOL code, business rules, or approved design?
+6. Does it identify bugs, logic mismatches, security issues, and code quality issues?
+7. What output files does it generate?
+8. Does it modify the code or only report findings?
+9. At which stage of the modernization pipeline should this skill run?
+
+Explain with a simple example. Do not assume functionality that is not implemented in the skill
+
+Explain the test_script_generation skill.
+
+1. What inputs does it need?
+2. How does it generate test cases?
+3. Does it use the original COBOL logic, business rules, or approved design?
+4. Does it generate unit tests, integration tests, or both?
+5. How are expected outputs determined?
+6. Does it execute the tests or only generate them?
+7. What output files does it produce?
+8. How does it handle missing test data and failed tests?
+
+Explain in simple English with an example.
+
+Explain the deployment-related skills and commands used in the COBOL_TO_PYTHON_PIPELINE.
+
+1. What happens after the Python module passes validation?
+2. How is the Python module packaged?
+3. How is the pull request created?
+4. What files are included in the pull request?
+5. What checks happen before publishing?
+6. Is deployment to production performed, or does the pipeline only create a pull request?
+7. What output files and approval gates are required?
+
+Explain the exact existing workflow without inventing additional functionality.
+
+
