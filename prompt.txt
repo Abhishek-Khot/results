@@ -1,0 +1,54 @@
+I am working on the COBOL-to-Python modernization project. I have cloned the client-provided repository locally.
+
+Repository folder: "<REPOSITORY_FOLDER_PATH>"
+Architecture skill: "rule-data-flow"
+Architecture agent: "data-design-agent"
+
+Objective
+
+Execute the Architecture phase task using the "rule-data-flow" skill on the client’s repository data.
+
+Mandatory skill-loading instructions
+
+1. Inspect the cloned repository and locate the exact "rule-data-flow" skill definition.
+2. Load and read the complete skill instructions properly before doing any work. Do not rely on the skill name or a partial description.
+3. Identify the skill’s required inputs, workflow, constraints, expected outputs, and any referenced files or helper instructions.
+4. If the skill references other files or instructions, load and read those as well.
+5. Confirm that the skill is loaded and explain briefly what it requires.
+6. Do not substitute another skill or invent a workflow. If the skill cannot be found or loaded, stop and report the issue.
+
+Architecture task
+
+Follow the "rule-data-flow" skill to:
+
+- Build a mental map of the data logic, database lookups, and design flow between modules.
+- Validate how input data flows through the modules.
+- Document the exact data model expected by downstream Python and database code.
+- Document the step-by-step data flow in a table.
+
+Repository handling
+
+- Use the client data and source files present in the cloned repository.
+- Treat original source files as read-only.
+- Do not invent missing fields, database behavior, or business rules.
+- Clearly identify assumptions, unknowns, and missing information.
+- Follow the skill’s specified output paths and formats.
+
+Expected output
+
+Generate the files specified in the Architecture phase:
+
+- "<context>-data-design.md"
+- "<context>-data-flow.md"
+
+Replace "<context>" with the appropriate context or module name from the repository and skill instructions.
+
+After execution, report:
+
+1. Skill path and confirmation that its full instructions were loaded.
+2. Input files analyzed.
+3. Generated output file paths.
+4. Brief summary of the data model and data flow.
+5. Assumptions, missing inputs, or issues.
+
+Start by locating and fully loading the "rule-data-flow" skill. Then execute the task according to its instructions.
